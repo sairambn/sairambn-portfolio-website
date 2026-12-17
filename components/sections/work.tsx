@@ -12,8 +12,8 @@ export function Work() {
           <div>
             <h2 className="font-display text-display-md text-paper">Systems shipped</h2>
             <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-muted">
-              Event platforms, constraint solvers, exam pipelines, client sites.
-              Built for real use, not demos.
+              Real tools in production. Event platforms, constraint solvers,
+              exam pipelines, client sites, and a free background remover people use.
             </p>
           </div>
         </div>
