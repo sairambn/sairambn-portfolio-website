@@ -18,7 +18,7 @@ export const profile = {
 export const stats = [
   { label: 'Daily DSA', value: 'NeetCode 250' },
   { label: 'Languages', value: 'Python · Java · TS' },
-  { label: 'Systems shipped', value: '6+ live' },
+  { label: 'Systems shipped', value: '7+ live' },
 ];
 
 export const principles = [
@@ -74,11 +74,20 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    title: 'Paperwhite',
+    outcome: 'Free forever',
+    description:
+      'Private white-background tool. Drop up to 15 product photos, remove backgrounds entirely in the browser, download everything as one ZIP. No account, no upload, free forever.',
+    stack: 'TypeScript · React 19 · TanStack Start',
+    live: 'https://paperwhite-bg.vercel.app',
+    github: 'https://github.com/sairambn/pure-white-background',
+  },
+  {
     title: 'AI Problem Solve-a-Thon',
     outcome: 'Ran live',
     description:
-      'Event platform for a department hackathon. Team registration, problem assignment by team size, solution collection via GitHub PRs. Used on the day of the event.',
-    stack: 'TypeScript',
+      'Event platform for a department hackathon. Team registration, problem assignment by team size, solution collection via GitHub PRs. Real submissions ran through it on the day of the event.',
+    stack: 'TypeScript · React · Vite',
     live: 'https://ai-thon-one.vercel.app',
     github: 'https://github.com/sairambn/AI-Competition',
   },
@@ -86,7 +95,7 @@ export const projects: Project[] = [
     title: 'Master Timetable Generator',
     outcome: 'No conflicts',
     description:
-      'Browser constraint solver for teachers, classes and rooms. Conflict-free schedules with class and teacher views plus CSV export.',
+      'Browser constraint solver for teachers, classes and rooms. Conflict-free schedules with class and teacher views plus CSV export. Built for real college use.',
     stack: 'JavaScript',
     live: 'https://master-timetable-generator.vercel.app',
     github: 'https://github.com/sairambn/master-timetable-generator',
@@ -95,16 +104,16 @@ export const projects: Project[] = [
     title: 'Result Analysis Portal',
     outcome: 'One-pass export',
     description:
-      'Exam-cell tool: upload mark sheets → subject stats, toppers, arrear groups, and ready-to-use Excel reports.',
+      'Exam-cell tool: upload mark sheets, get subject stats, toppers, arrear groups, and ready-to-use Excel reports in one pass.',
     stack: 'TypeScript',
     live: 'https://aiml-stats-portal.vercel.app',
     github: 'https://github.com/sairambn/aiml-stats-portal',
   },
   {
     title: 'NeetCode 250 Daily',
-    outcome: 'One problem a day',
+    outcome: '56 / 250 done',
     description:
-      'One DSA problem a day through the NeetCode 250 list. Solutions in Python, Java and C++ with clean explanations.',
+      'One DSA problem every day through the full NeetCode 250 list. Solutions in Python, Java and C++ with clean structure and explanations. Public progress tracking.',
     stack: 'Python · Java · C++',
     github: 'https://github.com/sairambn/neetcode-250-daily',
   },
@@ -112,7 +121,7 @@ export const projects: Project[] = [
     title: 'Total Fitness Studio',
     outcome: 'Live client site',
     description:
-      'SSR business site for a 4.9-star gym. Local SEO, Maps, call and WhatsApp CTAs. Still running in production.',
+      'SSR business site for a 4.9-star gym. Local SEO, Maps, call and WhatsApp CTAs. Still running in production and converting.',
     stack: 'TypeScript · SSR',
     live: 'https://total-fitness-studio-livid.vercel.app',
     github: 'https://github.com/sairambn/TotalFitnessStudio',
@@ -140,12 +149,12 @@ export const activitySignal = {
       note: 'NeetCode 250 · Python · Java',
     },
     {
-      value: '15',
+      value: '11',
       label: 'Public repos',
       note: 'Shipped and maintained',
     },
     {
-      value: '6+',
+      value: '7+',
       label: 'Live systems',
       note: 'Client + college tools',
     },
@@ -159,7 +168,7 @@ export const activitySignal = {
     },
     {
       title: 'Product systems',
-      body: 'Event platforms, timetable solvers, exam pipelines, and client sites that stay in production.',
+      body: 'Event platforms, timetable solvers, exam pipelines, background tools, and client sites that stay in production.',
       href: 'https://github.com/sairambn',
       tag: 'TypeScript',
     },
