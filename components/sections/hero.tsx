@@ -2,130 +2,185 @@
 
 import { useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { profile, stats } from '@/lib/data';
-import { Button } from '@/components/ui/button';
-import { LiquidButton } from '@/components/ui/liquid-glass-button';
+import { ArrowDownRight, ArrowUpRight, Check, Copy } from 'lucide-react';
+import { heroStats, profile } from '@/lib/data';
 import { InteractivePortrait } from '@/components/ui/interactive-portrait';
 
-const VoxelTopographyGrid = dynamic(
+const TopographyCanvas = dynamic(
   () =>
-    import('@/components/ui/voxel-topography-grid').then((m) => m.VoxelTopographyGrid),
+    import('@/components/ui/topography-canvas').then((m) => m.TopographyCanvas),
   { ssr: false, loading: () => null }
 );
 
 export function Hero() {
-  const [written, setWritten] = useState(false);
+  const [revealed, setRevealed] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setWritten(true), 400);
-    return () => clearTimeout(timer);
+    const id = window.setTimeout(() => setRevealed(true), 80);
+    return () => window.clearTimeout(id);
   }, []);
+
+  const copyEmail = () => {
+    navigator.clipboard?.writeText(profile.email).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
 
   return (
     <section
       id="intro"
-      className="relative min-h-[100svh] overflow-hidden border-b border-line"
+      className="relative overflow-hidden border-b border-line pt-16"
     >
-      <div className="absolute inset-0 opacity-[0.42] md:opacity-[0.5]">
-        <VoxelTopographyGrid
-          primaryColor="#c4a574"
-          wireColor="rgba(196, 165, 116, 0.26)"
-          backgroundColor="#0a0a0a"
-          tileSize={26}
-          maxHeight={78}
-          speed={0.013}
-          influenceRadius={300}
-          influenceBoost={86}
-        />
-      </div>
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-canvas/35 via-canvas/55 to-canvas" />
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,transparent_0%,rgba(10,10,10,0.45)_100%)]" />
+      <TopographyCanvas />
 
-      <div className="relative z-10 mx-auto grid min-h-[100svh] max-w-site grid-cols-1 items-end gap-12 px-5 pb-16 pt-28 md:grid-cols-12 md:items-center md:gap-10 md:px-8 md:pb-20 md:pt-24">
-        <div className="order-2 md:order-1 md:col-span-7">
-          <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
-            Nº001 / Intro
-          </p>
+      {/* Gentle bottom fade into canvas */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-canvas to-transparent"
+      />
 
-          <h1 className="relative overflow-hidden">
-            <span
-              className={`inline-block font-script text-script-xl text-paper transition-all duration-[1.6s] ease-out ${
-                written
-                  ? 'translate-x-0 opacity-100'
-                  : '-translate-x-4 opacity-0'
-              }`}
-              style={{
-                clipPath: written
-                  ? 'inset(0 0 0 0)'
-                  : 'inset(0 100% 0 0)',
-                transition:
-                  'clip-path 1.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease, transform 0.8s ease',
-              }}
-            >
-              {profile.shortName}
+      <div className="relative z-10 mx-auto max-w-site px-5 pb-14 pt-12 md:px-8 md:pb-20 md:pt-20">
+        {/* Top meta bar */}
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 border-b border-line/80 pb-4">
+          <div className="inline-flex items-center gap-2.5">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
             </span>
-          </h1>
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-paper/85">
+              {profile.openTo}
+            </span>
+          </div>
+          <span className="hidden font-mono text-[11px] tracking-[0.08em] text-muted md:inline">
+            {profile.coordinates} · {profile.location}
+          </span>
+        </div>
 
-          <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
-            {profile.education}
-          </p>
+        {/* Main asymmetric split */}
+        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-7">
+            <p className="eyebrow">
+              <span>00 / Software Engineer &amp; Educator</span>
+            </p>
 
-          <p className="mt-7 max-w-xl font-display text-lg font-medium tracking-tight text-paper md:text-xl">
-            {profile.headline}
-          </p>
+            {/* Calligraphic signature reveal */}
+            <div className="mt-2 overflow-hidden">
+              <span
+                className="inline-block font-script text-script-xl text-accent"
+                style={{
+                  clipPath: revealed ? 'inset(0 0 0 0)' : 'inset(0 100% 0 0)',
+                  opacity: revealed ? 1 : 0,
+                  transition:
+                    'clip-path 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.45s ease',
+                }}
+              >
+                {profile.name}
+              </span>
+            </div>
 
-          <p className="mt-4 max-w-md text-[15px] leading-[1.65] text-muted md:text-base">
-            {profile.tagline}
-          </p>
+            <h1 className="mt-3 max-w-2xl font-display text-display-lg tracking-tight text-paper">
+              {profile.headline}
+            </h1>
 
-          <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-accent">
-            {profile.openTo}
-          </p>
+            <p className="mt-5 max-w-xl text-base leading-[1.7] text-muted md:text-[17px]">
+              {profile.tagline}
+            </p>
 
-          <dl className="mt-10 flex flex-wrap gap-x-10 gap-y-6 border-t border-line pt-8">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dt className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">
-                  {s.label}
-                </dt>
-                <dd className="mt-1.5 font-display text-lg font-medium tracking-tight text-paper md:text-xl">
-                  {s.value}
-                </dd>
-              </div>
-            ))}
-          </dl>
+            {/* Primary CTA row */}
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#work"
+                className="inline-flex h-12 items-center gap-2 rounded-full bg-paper px-6 font-mono text-xs font-medium uppercase tracking-[0.12em] text-canvas transition-all duration-200 hover:-translate-y-0.5 hover:bg-accent"
+              >
+                Explore work
+                <ArrowDownRight size={14} strokeWidth={2} aria-hidden />
+              </a>
 
-          <div className="mt-10 flex flex-wrap items-center gap-3">
-            <LiquidButton href="#work" size="lg">
-              View work
-            </LiquidButton>
-            <Button variant="outline" asChild>
+              <a
+                href="#lab"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-accent/40 bg-accent/5 px-5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-accent transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:bg-accent hover:text-canvas"
+              >
+                Try OS &amp; Solver Lab
+              </a>
+
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-line bg-surface px-5 font-mono text-xs font-medium text-paper transition-all duration-200 hover:border-paper/35"
+              >
+                {copied ? (
+                  <>
+                    <Check size={14} className="text-accent" aria-hidden />
+                    Copied email
+                  </>
+                ) : (
+                  <>
+                    <Copy size={13} className="text-muted" aria-hidden />
+                    {profile.email}
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Secondary profile links */}
+            <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-[11px] uppercase tracking-[0.12em] text-muted">
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 transition-colors hover:text-paper"
+              >
+                GitHub <ArrowUpRight size={12} aria-hidden />
+              </a>
               <a
                 href={profile.linkedin}
                 target="_blank"
                 rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 transition-colors hover:text-paper"
               >
-                LinkedIn
+                LinkedIn <ArrowUpRight size={12} aria-hidden />
               </a>
-            </Button>
-            <Button variant="ghost" asChild>
-              <a href={`mailto:${profile.email}`}>Email</a>
-            </Button>
+              <a
+                href={profile.leetcode}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 transition-colors hover:text-paper"
+              >
+                LeetCode <ArrowUpRight size={12} aria-hidden />
+              </a>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <figure className="mx-auto max-w-lg lg:ml-auto lg:mr-0">
+              <InteractivePortrait
+                src="/content.jpg"
+                alt={`${profile.name} standing in front of the College of Engineering Guindy red-brick clock tower`}
+                objectPosition="24% 45%"
+              />
+              <figcaption className="mt-4 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-muted">
+                <span>Fig. 01 — CEG, Chennai</span>
+                <span>Tilt with cursor</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
 
-        <div className="order-1 md:order-2 md:col-span-5">
-          <figure className="mx-auto w-full max-w-[300px] sm:max-w-[340px] md:ml-auto md:mr-0 md:max-w-[420px]">
-            <InteractivePortrait
-              src="/content.png"
-              alt={`${profile.name} at College of Engineering Guindy`}
-              objectPosition="12% 50%"
-            />
-            <figcaption className="mt-4 font-mono text-[10px] uppercase tracking-[0.16em] text-muted md:text-right">
-              {"CEG · Anna University · class of '25"}
-            </figcaption>
-          </figure>
-        </div>
+        {/* Credentials strip */}
+        <dl className="mt-14 grid grid-cols-2 gap-6 border-t border-line pt-8 md:mt-16 lg:grid-cols-4">
+          {heroStats.map((s) => (
+            <div key={s.label}>
+              <dt className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted">
+                {s.label}
+              </dt>
+              <dd className="mt-1.5 font-display text-lg font-semibold tracking-tight text-paper md:text-xl">
+                {s.value}
+              </dd>
+              <p className="mt-0.5 text-xs text-muted">{s.sub}</p>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   );

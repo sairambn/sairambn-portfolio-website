@@ -11,17 +11,16 @@ type InteractivePortraitProps = {
 };
 
 /**
- * Portrait that tilts and shifts toward the pointer.
- * Imperative transforms only — no React re-renders on move.
- * Source photo is landscape; object-position locks onto the subject on the left.
+ * Architectural 3D-tilt portrait frame with corner registration marks
+ * and soft pointer-tracked specular glare.
+ * Imperative transforms only — zero React re-renders during pointer movement.
  */
 export function InteractivePortrait({
   src,
   alt,
   className,
-  objectPosition = '12% 50%',
+  objectPosition = '24% 45%',
 }: InteractivePortraitProps) {
-  const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const glareRef = useRef<HTMLDivElement>(null);
@@ -32,16 +31,15 @@ export function InteractivePortrait({
   const reducedRef = useRef(false);
 
   useEffect(() => {
-    reducedRef.current =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
+    reducedRef.current = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
     return () => {
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
-  function tick() {
+  const tick = () => {
     const frame = frameRef.current;
     const img = imgRef.current;
     const glare = glareRef.current;
@@ -57,127 +55,121 @@ export function InteractivePortrait({
 
     const cur = currentRef.current;
     const tgt = targetRef.current;
-    cur.x += (tgt.x - cur.x) * 0.2;
-    cur.y += (tgt.y - cur.y) * 0.2;
+    cur.x += (tgt.x - cur.x) * 0.16;
+    cur.y += (tgt.y - cur.y) * 0.16;
 
-    const rx = (-cur.y * 8).toFixed(2);
-    const ry = (cur.x * 10).toFixed(2);
-    const tz = (activeRef.current ? 12 : 0).toFixed(1);
-    const tx = (cur.x * 6).toFixed(2);
-    const ty = (cur.y * 4).toFixed(2);
-    const scale = activeRef.current ? 1.025 : 1;
+    const rx = (-cur.y * 7).toFixed(2);
+    const ry = (cur.x * 8).toFixed(2);
+    const tx = (cur.x * 8).toFixed(2);
+    const ty = (cur.y * 5).toFixed(2);
+    const scale = activeRef.current ? 1.035 : 1;
     const gx = ((cur.x + 0.5) * 100).toFixed(1);
     const gy = ((cur.y + 0.5) * 100).toFixed(1);
 
-    frame.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${tz}px)`;
+    frame.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
     img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
-    glare.style.background = `radial-gradient(360px circle at ${gx}% ${gy}%, rgba(247,246,243,0.16), transparent 55%)`;
+    glare.style.background = `radial-gradient(400px circle at ${gx}% ${gy}%, rgba(255,255,255,0.22), transparent 58%)`;
     glare.style.opacity = activeRef.current ? '1' : '0';
 
     const settled =
-      Math.abs(tgt.x - cur.x) < 0.0008 && Math.abs(tgt.y - cur.y) < 0.0008;
-
+      Math.abs(tgt.x - cur.x) < 0.001 && Math.abs(tgt.y - cur.y) < 0.001;
     if (!settled || activeRef.current) {
       rafRef.current = requestAnimationFrame(tick);
     } else {
       rafRef.current = 0;
     }
-  }
+  };
 
-  function ensureTick() {
-    if (!rafRef.current) {
-      rafRef.current = requestAnimationFrame(tick);
-    }
-  }
+  const ensureTick = () => {
+    if (!rafRef.current) rafRef.current = requestAnimationFrame(tick);
+  };
 
-  function updateFromEvent(clientX: number, clientY: number) {
+  const updatePointer = (clientX: number, clientY: number) => {
     const el = frameRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    if (rect.width === 0 || rect.height === 0) return;
-
-    const nx = Math.max(-0.5, Math.min(0.5, (clientX - rect.left) / rect.width - 0.5));
-    const ny = Math.max(-0.5, Math.min(0.5, (clientY - rect.top) / rect.height - 0.5));
-
-    targetRef.current = { x: nx, y: ny };
+    if (!rect.width || !rect.height) return;
+    targetRef.current = {
+      x: Math.max(-0.5, Math.min(0.5, (clientX - rect.left) / rect.width - 0.5)),
+      y: Math.max(-0.5, Math.min(0.5, (clientY - rect.top) / rect.height - 0.5)),
+    };
     activeRef.current = true;
     ensureTick();
-  }
-
-  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
-    updateFromEvent(e.clientX, e.clientY);
-  }
-
-  function handlePointerEnter(e: React.PointerEvent<HTMLDivElement>) {
-    activeRef.current = true;
-    updateFromEvent(e.clientX, e.clientY);
-  }
-
-  function handlePointerLeave() {
-    activeRef.current = false;
-    targetRef.current = { x: 0, y: 0 };
-    ensureTick();
-  }
+  };
 
   return (
     <div
-      ref={rootRef}
-      className={cn('relative cursor-crosshair', className)}
-      style={{ perspective: '1100px' }}
-      onPointerMove={handlePointerMove}
-      onPointerEnter={handlePointerEnter}
-      onPointerLeave={handlePointerLeave}
+      className={cn('relative select-none', className)}
+      style={{ perspective: '1200px' }}
+      onPointerMove={(e) => updatePointer(e.clientX, e.clientY)}
+      onPointerEnter={(e) => updatePointer(e.clientX, e.clientY)}
+      onPointerLeave={() => {
+        activeRef.current = false;
+        targetRef.current = { x: 0, y: 0 };
+        ensureTick();
+      }}
     >
-      <div className="absolute -inset-8 z-10" aria-hidden />
+      {/* Registration crosshair corners */}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -left-2 -top-2 h-4 w-4 border-l-2 border-t-2 border-accent/60"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-2 -top-2 h-4 w-4 border-r-2 border-t-2 border-accent/60"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-2 -left-2 h-4 w-4 border-b-2 border-l-2 border-accent/60"
+      />
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -bottom-2 -right-2 h-4 w-4 border-b-2 border-r-2 border-accent/60"
+      />
 
       <div
         ref={frameRef}
-        className="relative aspect-[4/5] w-full overflow-hidden will-change-transform"
-        style={{
-          transformStyle: 'preserve-3d',
-          border: '1px solid rgba(196, 165, 116, 0.22)',
-          boxShadow:
-            '0 0 0 1px rgba(10,10,10,0.6), 0 18px 40px -12px rgba(0,0,0,0.65), 0 8px 16px -8px rgba(0,0,0,0.4)',
-          background: '#121212',
-        }}
+        className="relative aspect-[5/4] w-full overflow-hidden rounded-2xl border border-line bg-surface-2 shadow-lift will-change-transform"
+        style={{ transformStyle: 'preserve-3d' }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           ref={imgRef}
           src={src}
           alt={alt}
-          width={1551}
-          height={798}
+          width={1200}
+          height={617}
           decoding="async"
           fetchPriority="high"
           draggable={false}
-          className="absolute inset-0 h-full w-full max-w-none select-none object-cover will-change-transform"
+          className="h-full w-full object-cover will-change-transform"
           style={{ objectPosition }}
         />
 
+        {/* Dynamic soft specular sheen */}
         <div
           ref={glareRef}
           aria-hidden
-          className="pointer-events-none absolute inset-0 mix-blend-soft-light transition-opacity duration-200"
+          className="pointer-events-none absolute inset-0 mix-blend-soft-light transition-opacity duration-300"
           style={{ opacity: 0 }}
         />
 
+        {/* Subtle bottom vignette for crisp badge legibility */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'linear-gradient(to top, rgba(10,10,10,0.36) 0%, transparent 24%), linear-gradient(to bottom, rgba(10,10,10,0.08) 0%, transparent 14%), linear-gradient(135deg, rgba(196,165,116,0.05) 0%, transparent 40%)',
-          }}
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
         />
 
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0"
-          style={{
-            boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.04)',
-          }}
-        />
+        {/* Embedded photo tag */}
+        <div className="pointer-events-none absolute bottom-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[10px] tracking-[0.08em] text-white/95 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#ef6b5b]" />
+            CEG Clock Tower
+          </span>
+          <span className="rounded-full bg-black/45 px-2.5 py-1 font-mono text-[10px] tracking-[0.06em] text-white/85 backdrop-blur-md">
+            Anna Univ. ’25
+          </span>
+        </div>
       </div>
     </div>
   );

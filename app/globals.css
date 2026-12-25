@@ -3,6 +3,36 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Warm Editorial Atelier — Light (default)
+       Accent #b63d2d drawn from CEG's red-brick clock tower */
+    --canvas: 250 249 246;
+    --surface: 255 255 255;
+    --surface-2: 243 240 234;
+    --paper: 18 20 26;
+    --muted: 85 93 107;
+    --line: 228 225 218;
+    --accent: 182 61 45;
+    --accent-2: 29 78 216;
+    --desk-bg: 238 234 226;
+    color-scheme: light;
+  }
+
+  .dark {
+    /* Obsidian Studio — Dark
+       Warm brass accent #e0a96d matches the walnut keyboard */
+    --canvas: 11 12 15;
+    --surface: 18 20 25;
+    --surface-2: 26 29 36;
+    --paper: 244 241 235;
+    --muted: 158 164 174;
+    --line: 40 44 53;
+    --accent: 224 169 109;
+    --accent-2: 96 165 250;
+    --desk-bg: 15 16 19;
+    color-scheme: dark;
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
@@ -25,10 +55,10 @@
   }
 
   body {
-    @apply bg-canvas font-body text-paper;
+    @apply bg-canvas font-body text-paper transition-colors duration-300;
+    overflow-x: hidden;
   }
 
-  /* Fixed nav offset for in-page anchors */
   section[id],
   footer[id] {
     scroll-margin-top: 4.5rem;
@@ -45,18 +75,12 @@
   }
 
   ::selection {
-    background: rgba(196, 165, 116, 0.35);
-    color: #f7f6f3;
+    background: rgb(var(--accent) / 0.22);
+    color: rgb(var(--paper));
   }
 
   :focus-visible {
-    outline: 1px solid #c4a574;
-    outline-offset: 3px;
-  }
-
-  a:focus-visible,
-  button:focus-visible {
-    outline: 1px solid #c4a574;
+    outline: 1.5px solid rgb(var(--accent));
     outline-offset: 3px;
   }
 
@@ -67,7 +91,21 @@
 }
 
 @layer components {
-  /* Quiet editorial link — underline grows, no glow */
+  /* Subtle architectural paper grain overlay */
+  .grain-overlay {
+    pointer-events: none;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    opacity: 0.028;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  }
+
+  .dark .grain-overlay {
+    opacity: 0.04;
+  }
+
+  /* Quiet editorial link — hairline underline grows from left */
   .link-quiet {
     @apply relative inline-block text-paper transition-colors duration-200;
   }
@@ -76,13 +114,13 @@
     content: '';
     position: absolute;
     left: 0;
-    bottom: -0.12em;
+    bottom: -0.14em;
     width: 100%;
-    height: 1px;
-    background: currentColor;
+    height: 1.5px;
+    background: rgb(var(--accent));
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 0.25s ease;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   .link-quiet:hover::after,
@@ -91,12 +129,57 @@
   }
 
   .link-quiet:hover {
-    color: #c4a574;
+    color: rgb(var(--accent));
   }
 
-  /* Mono nav / meta link */
+  /* Architectural mono label */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-accent;
+  }
+
+  /* Nav meta link */
   .link-meta {
-    @apply font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-muted transition-colors duration-200 hover:text-paper;
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted transition-colors duration-200 hover:text-paper;
+  }
+
+  /* Crisp hairline card */
+  .editorial-card {
+    @apply rounded-2xl border border-line bg-surface transition-all duration-300;
+    box-shadow: 0 1px 2px rgba(18, 20, 26, 0.03), 0 8px 28px -14px rgba(18, 20, 26, 0.07);
+  }
+
+  .dark .editorial-card {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 12px 32px -14px rgba(0, 0, 0, 0.55);
+  }
+
+  .editorial-card:hover {
+    @apply border-paper/20;
+    box-shadow: 0 2px 6px rgba(18, 20, 26, 0.05), 0 22px 48px -18px rgba(18, 20, 26, 0.14);
+  }
+
+  .dark .editorial-card:hover {
+    @apply border-accent/40;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45), 0 22px 48px -18px rgba(0, 0, 0, 0.72);
+  }
+
+  /* Scroll-triggered reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      opacity: 1;
+      transform: none;
+    }
   }
 }
 
@@ -104,7 +187,7 @@
   .marquee-track {
     display: flex;
     width: max-content;
-    animation: marquee 42s linear infinite;
+    animation: marquee 44s linear infinite;
   }
 
   .marquee-track:hover {
@@ -126,18 +209,21 @@
     }
   }
 
-  .loader {
-    width: 28px;
-    height: 28px;
-    border: 2px solid rgba(196, 165, 116, 0.25);
-    border-top-color: #c4a574;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
+  .checker-bg {
+    background-image:
+      linear-gradient(45deg, rgb(var(--line) / 0.85) 25%, transparent 25%),
+      linear-gradient(-45deg, rgb(var(--line) / 0.85) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, rgb(var(--line) / 0.85) 75%),
+      linear-gradient(-45deg, transparent 75%, rgb(var(--line) / 0.85) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
   }
 
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
