@@ -14,6 +14,15 @@ interface ThockEngine {
 
 let thockEngine: ThockEngine | null = null;
 let thockEnginePromise: Promise<ThockEngine | null> | null = null;
+let globalMuted = false;
+
+export function setKeyboardAudioMuted(muted: boolean) {
+  globalMuted = muted;
+}
+
+export function isKeyboardAudioMuted(): boolean {
+  return globalMuted;
+}
 
 function buildCaseImpulse(ctx: AudioContext): AudioBuffer {
   const duration = 0.18;
@@ -168,7 +177,7 @@ export function playKeySound(
   muted: boolean,
   panHint = 0,
 ) {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || globalMuted) return;
 
   void getThockEngine().then(async (engine) => {
     if (!engine || !engine.buffer) return;

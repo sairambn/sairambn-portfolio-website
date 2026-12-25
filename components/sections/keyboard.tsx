@@ -1,19 +1,19 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { Reveal } from '@/components/reveal';
 
 const VintageKeyboard = dynamic(
-  () =>
-    import('@/components/ui/vintage-keyboard').then((m) => m.Component),
+  () => import('@/components/ui/vintage-keyboard').then((m) => m.Component),
   {
     ssr: false,
     loading: () => (
       <div
-        className="flex min-h-[360px] w-full items-center justify-center bg-canvas"
+        className="flex min-h-[340px] w-full items-center justify-center rounded-2xl border border-line bg-[#141210]"
         aria-hidden
       >
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-muted">
-          Loading keyboard…
+        <span className="font-mono text-xs uppercase tracking-[0.16em] text-[#cbb697]/70">
+          Warming up switches…
         </span>
       </div>
     ),
@@ -23,35 +23,40 @@ const VintageKeyboard = dynamic(
 export function Keyboard() {
   return (
     <section id="keyboard" className="border-b border-line">
-      <div className="mx-auto max-w-site px-5 py-16 md:px-8 md:py-24">
-        <div className="mb-10 grid gap-4 md:mb-14 md:grid-cols-[minmax(0,180px)_1fr] md:gap-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-accent">
-            Nº003 / Feel
-          </p>
-          <div>
-            <h2 className="font-display text-display-md text-paper">
-              Type something real
-            </h2>
-            <p className="mt-4 max-w-xl text-[15px] leading-[1.7] text-muted">
-              Wood case, layered keycaps, stereo thock. Click the keys or use your
-              own keyboard. What you type shows above. F and J have home row bumps.
+      <div className="mx-auto max-w-site px-5 py-20 md:px-8 md:py-28">
+        <Reveal>
+          <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <p className="eyebrow">03 / Craft &amp; Feel</p>
+              <h2 className="mt-3 font-display text-display-md text-paper">
+                Type something real
+              </h2>
+              <p className="mt-3 max-w-xl text-base leading-[1.7] text-muted">
+                Walnut case, sculpted PBT keycaps, stereo Web Audio thock. Use
+                your real keyboard or click the caps — try typing{' '}
+                <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-accent">
+                  sudo
+                </code>{' '}
+                or{' '}
+                <code className="rounded bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-accent">
+                  hire
+                </code>
+                .
+              </p>
+            </div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
+              Web Audio Synth · Home-row bumps
             </p>
           </div>
-        </div>
-      </div>
+        </Reveal>
 
-      <div className="relative w-full overflow-x-auto overflow-y-hidden border-t border-line bg-canvas">
-        <div
-          className="pointer-events-none absolute inset-x-0 top-0 h-28"
-          style={{
-            background:
-              'radial-gradient(ellipse 70% 100% at 50% 0%, rgba(196,165,116,0.1), transparent 70%)',
-          }}
-          aria-hidden
-        />
-        <div className="min-w-[640px] md:min-w-0">
-          <VintageKeyboard />
-        </div>
+        <Reveal delay={90}>
+          <div className="overflow-x-auto pb-2 no-scrollbar">
+            <div className="min-w-[660px] md:min-w-0">
+              <VintageKeyboard />
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
