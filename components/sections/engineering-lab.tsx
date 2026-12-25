@@ -1,11 +1,13 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   CheckCircle2,
   Cpu,
   Grid3x3,
+  Pause,
+  Play,
   Shuffle,
   Sparkles,
 } from 'lucide-react';
@@ -157,13 +159,47 @@ function SchedulerLab() {
   const [algo, setAlgo] = useState<Algo>('rr');
   const [quantum, setQuantum] = useState(2);
   const [processes, setProcesses] = useState<Process[]>(INITIAL_PROCESSES);
+  const [playing, setPlaying] = useState(false);
+  const [playhead, setPlayhead] = useState<number | null>(null);
 
   const result = useMemo(
     () => computeSchedule(processes, algo, quantum),
     [processes, algo, quantum]
   );
 
+  useEffect(() => {
+    if (!playing) return;
+    const id = window.setInterval(() => {
+      setPlayhead((cur) => {
+        const next = (cur ?? 0) + 1;
+        if (next >= result.totalTime) {
+          setPlaying(false);
+          return result.totalTime;
+        }
+        return next;
+      });
+    }, 340);
+    return () => window.clearInterval(id);
+  }, [playing, result.totalTime]);
+
+  const togglePlay = () => {
+    if (playing) {
+      setPlaying(false);
+      return;
+    }
+    if (playhead === null || playhead >= result.totalTime) {
+      setPlayhead(0);
+    }
+    setPlaying(true);
+  };
+
+  const resetPlayback = () => {
+    setPlaying(false);
+    setPlayhead(null);
+  };
+
   const randomize = () => {
+    resetPlayback();
     const next = PROCESS_COLORS.map((color, i) => ({
       id: `P${i + 1}`,
       arrival: i === 0 ? 0 : Math.floor(Math.random() * 5),
@@ -188,7 +224,10 @@ function SchedulerLab() {
             <button
               key={item.id}
               type="button"
-              onClick={() => setAlgo(item.id)}
+              onClick={() => {
+                resetPlayback();
+                setAlgo(item.id);
+              }}
               className={`rounded-full px-3.5 py-1.5 font-mono text-[11px] font-medium transition-all ${
                 algo === item.id
                   ? 'bg-paper text-canvas'
@@ -210,12 +249,32 @@ function SchedulerLab() {
                 max={4}
                 step={1}
                 value={quantum}
-                onChange={(e) => setQuantum(Number(e.target.value))}
+                onChange={(e) => {
+                  resetPlayback();
+                  setQuantum(Number(e.target.value));
+                }}
                 className="w-20 accent-accent"
               />
               <span className="w-4 font-semibold text-accent">{quantum}</span>
             </label>
           )}
+          <button
+            type="button"
+            onClick={togglePlay}
+            className="inline-flex items-center gap-1.5 rounded-full bg-paper px-3.5 py-1.5 font-mono text-[11px] font-medium text-canvas transition-colors hover:bg-accent"
+          >
+            {playing ? (
+              <>
+                <Pause size={12} aria-hidden />
+                Pause
+              </>
+            ) : (
+              <>
+                <Play size={12} aria-hidden />
+                {playhead !== null && playhead < result.totalTime ? 'Resume' : 'Run'}
+              </>
+            )}
+          </button>
           <button
             type="button"
             onClick={randomize}
@@ -230,20 +289,30 @@ function SchedulerLab() {
       {/* Gantt Chart */}
       <div className="rounded-xl border border-line bg-surface-2/60 p-4 sm:p-5">
         <div className="mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-muted">
-          <span>CPU Execution Timeline (Gantt)</span>
+          <span>
+            CPU Execution Timeline (Gantt)
+            {playhead !== null && (
+              <span className="ml-2 text-accent">· t = {playhead} ms</span>
+            )}
+          </span>
           <span>Total: {result.totalTime} ms</span>
         </div>
 
-        <div className="flex h-12 w-full overflow-hidden rounded-lg border border-line bg-surface">
+        <div className="relative flex h-12 w-full overflow-hidden rounded-lg border border-line bg-surface">
           {result.segments.map((seg, i) => {
             const widthPct = ((seg.end - seg.start) / result.totalTime) * 100;
             const isIdle = seg.id === 'IDLE';
+            const dimmed = playhead !== null && seg.start >= playhead;
+            const activeNow =
+              playhead !== null && playhead >= seg.start && playhead < seg.end;
             return (
               <div
                 key={`${seg.id}-${seg.start}-${i}`}
                 title={`${seg.id}: ${seg.start} → ${seg.end}`}
                 className={`relative flex h-full items-center justify-center border-r border-canvas/40 font-mono text-[11px] font-semibold transition-all duration-300 last:border-r-0 ${
                   isIdle ? 'bg-surface-2 text-muted' : 'text-white'
+                } ${dimmed ? 'opacity-25' : 'opacity-100'} ${
+                  activeNow ? 'ring-2 ring-inset ring-white/80' : ''
                 }`}
                 style={{
                   width: `${widthPct}%`,
@@ -255,6 +324,13 @@ function SchedulerLab() {
               </div>
             );
           })}
+          {playhead !== null && (
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-y-0 w-[2px] bg-paper shadow-[0_0_8px_rgba(0,0,0,0.45)] transition-all duration-300 ease-linear"
+              style={{ left: `${(playhead / result.totalTime) * 100}%` }}
+            />
+          )}
         </div>
 
         <div className="mt-2 flex justify-between font-mono text-[10px] text-muted tabular-nums">

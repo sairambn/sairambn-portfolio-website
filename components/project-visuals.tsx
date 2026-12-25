@@ -127,20 +127,16 @@ function PaperwhitePreview() {
   return (
     <div
       className="relative flex h-44 w-full flex-col justify-between overflow-hidden rounded-xl border border-line bg-surface-2/70 select-none"
-      onClick={(e) => {
-        e.stopPropagation();
-        setSplit((s) => (s > 65 ? 25 : s < 35 ? 50 : 80));
-      }}
-      title="Click to preview background removal"
+      onClick={(e) => e.stopPropagation()}
     >
       {/* Left checkerboard (original transparent/raw) */}
       <div className="checker-bg absolute inset-0" />
       {/* Right pure white output */}
       <div
-        className="absolute inset-y-0 right-0 bg-white transition-all duration-300"
+        className="absolute inset-y-0 right-0 bg-white"
         style={{ left: `${split}%` }}
       />
-      {/* Stylized minimal bottle/object silhouette */}
+      {/* Stylized minimal object silhouette */}
       <div className="pointer-events-none relative z-10 flex h-full items-center justify-center">
         <div className="flex flex-col items-center">
           <div className="h-4 w-7 rounded-t-sm bg-paper/90 dark:bg-[#1e222b]" />
@@ -149,13 +145,24 @@ function PaperwhitePreview() {
       </div>
       {/* Divider line */}
       <div
-        className="pointer-events-none absolute inset-y-0 z-20 w-[2px] bg-accent transition-all duration-300"
+        className="pointer-events-none absolute inset-y-0 z-20 w-[2px] bg-accent"
         style={{ left: `${split}%` }}
       >
         <div className="absolute left-1/2 top-1/2 flex h-6 w-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-white bg-accent text-[9px] font-bold text-white shadow">
           ↔
         </div>
       </div>
+      {/* Native accessible drag slider overlay */}
+      <input
+        type="range"
+        min={5}
+        max={95}
+        value={split}
+        onChange={(e) => setSplit(Number(e.target.value))}
+        onClick={(e) => e.stopPropagation()}
+        aria-label="Slide to compare raw background and pure white output"
+        className="absolute inset-0 z-30 h-full w-full cursor-ew-resize opacity-0"
+      />
       <div className="pointer-events-none absolute left-2.5 top-2.5 z-20 rounded bg-black/60 px-1.5 py-0.5 font-mono text-[9px] text-white backdrop-blur-sm">
         RAW
       </div>
@@ -163,7 +170,7 @@ function PaperwhitePreview() {
         <Sparkles size={9} className="text-accent" aria-hidden /> #FFFFFF
       </div>
       <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 rounded-full bg-black/60 px-2.5 py-0.5 font-mono text-[9px] text-white/90 backdrop-blur-sm">
-        Tap to slide · Local-only
+        Drag to compare · Local-only
       </div>
     </div>
   );

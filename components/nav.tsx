@@ -20,6 +20,7 @@ export function Nav() {
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [activeSection, setActiveSection] = useState<string>('');
   const [istTime, setIstTime] = useState('');
 
   useEffect(() => {
@@ -49,6 +50,16 @@ export function Nav() {
       const max =
         document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
+
+      let current = '';
+      for (const link of navLinks) {
+        const el = document.querySelector(link.href);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 160) current = link.href;
+        }
+      }
+      setActiveSection(current);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -126,11 +137,26 @@ export function Nav() {
             className="hidden items-center gap-7 lg:flex"
             aria-label="Primary"
           >
-            {navLinks.map((l) => (
-              <a key={l.href} href={l.href} className="link-meta">
-                {l.label}
-              </a>
-            ))}
+            {navLinks.map((l) => {
+              const active = activeSection === l.href;
+              return (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  className={`link-meta relative ${
+                    active ? '!text-accent' : ''
+                  }`}
+                >
+                  {l.label}
+                  {active && (
+                    <span
+                      aria-hidden
+                      className="absolute -bottom-1.5 left-0 right-0 h-[1.5px] rounded-full bg-accent"
+                    />
+                  )}
+                </a>
+              );
+            })}
           </nav>
 
           <div className="flex items-center gap-2">
