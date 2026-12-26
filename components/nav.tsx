@@ -52,18 +52,32 @@ export function Nav() {
       setProgress(max > 0 ? Math.min(1, Math.max(0, y / max)) : 0);
 
       let current = '';
-      for (const link of navLinks) {
-        const el = document.querySelector(link.href);
-        if (el) {
-          const rect = el.getBoundingClientRect();
-          if (rect.top <= 160) current = link.href;
+      if (y >= 220) {
+        for (const link of navLinks) {
+          const el = document.querySelector(link.href);
+          if (el) {
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= 160 && rect.bottom > 100) {
+              current = link.href;
+            }
+          }
+        }
+        // Fallback when scrolled near very bottom of page
+        if (max > 0 && y >= max - 80) {
+          current = '#contact';
         }
       }
       setActiveSection(current);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('hashchange', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('hashchange', onScroll);
+    };
   }, []);
 
   useEffect(() => {
