@@ -471,13 +471,13 @@ export const Key = memo(function Key({
           aria-hidden
           style={{
             left: "50%",
-            bottom: `calc(${sculpt.insetBottom}px + 30%)`,
+            bottom: `calc(${sculpt.insetBottom}px + 5%)`,
             transform: "translateX(-50%)",
-            width: tier === "mobile" ? 9 : 11,
-            height: tier === "mobile" ? 2.5 : 3.2,
+            width: tier === "mobile" ? 8 : 10,
+            height: tier === "mobile" ? 2 : 2.2,
             borderRadius: 2,
-            background: "rgba(65, 62, 56, 0.4)",
-            boxShadow: "0 0.5px 0 rgba(255,255,255,0.22)",
+            background: "rgba(65, 62, 56, 0.48)",
+            boxShadow: "0 0.5px 0 rgba(255,255,255,0.28)",
             zIndex: 5,
           }}
         />
