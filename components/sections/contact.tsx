@@ -25,7 +25,7 @@ export function Contact() {
       {/* Giant subtle calligraphic watermark */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -bottom-16 right-4 select-none font-script text-[clamp(8rem,22vw,20rem)] leading-none text-paper/[0.03]"
+        className="pointer-events-none absolute -bottom-10 right-6 select-none pr-6 font-script text-[clamp(7.5rem,18vw,16rem)] leading-none text-paper/[0.03] md:right-12"
       >
         Sairam
       </span>
