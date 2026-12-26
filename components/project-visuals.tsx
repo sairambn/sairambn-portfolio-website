@@ -137,10 +137,10 @@ function PaperwhitePreview() {
         style={{ left: `${split}%` }}
       />
       {/* Stylized minimal object silhouette */}
-      <div className="pointer-events-none relative z-10 flex h-full items-center justify-center">
+      <div className="pointer-events-none relative z-10 flex h-full items-center justify-center pb-5">
         <div className="flex flex-col items-center">
-          <div className="h-4 w-7 rounded-t-sm bg-paper/90 dark:bg-[#1e222b]" />
-          <div className="h-20 w-14 rounded-xl bg-gradient-to-br from-accent to-accent/70 shadow-lg" />
+          <div className="h-3.5 w-7 rounded-t-sm bg-paper/90 dark:bg-[#1e222b]" />
+          <div className="h-16 w-14 rounded-xl bg-gradient-to-br from-accent to-accent/70 shadow-lg" />
         </div>
       </div>
       {/* Divider line */}
